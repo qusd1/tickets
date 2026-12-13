@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -84,78 +83,76 @@ catch (PDOException $e) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Панель администратора</title>
+    <title>Все заявки — точка.</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <nav>
-        <a href="account.php">Личный кабинет</a>
-        <a href="admin.php">Панель администратора</a>
-    </nav>
-
-    <form action="logout.php" method="POST">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["token"], ENT_QUOTES, "UTF-8") ?>">
-        <button type="submit">Выйти из аккаунта</button>
-    </form>
-
-    <h1>Все заявки пользователей</h1>
-
-    <form action="admin.php" method="GET">
-        <select name="status">
-            <option value="all" <?= $status === "all" ? "selected" : "" ?>>Все заявки</option>
-            <option value="new" <?= $status === "new" ? "selected" : "" ?>>Новые</option>
-            <option value="in_work" <?= $status === "in_work" ? "selected" : "" ?>>В работе</option>
-            <option value="updated" <?= $status === "updated" ? "selected" : "" ?>>Обновлённые</option>
-            <option value="closed" <?= $status === "closed" ? "selected" : "" ?>>Закрытые</option>
-        </select>
-        <button type="submit">Применить фильтр</button>
-    </form>
-
-    <p>Найдено заявок: <?= $total_tickets ?></p>
-
-    <div class="tickets">
-        <?php
-            if (!empty($tickets)) {
-                foreach ($tickets as $ticket) {
-                    echo '<div class="ticket">';
-                    echo "<h2>" . htmlspecialchars($ticket["Title"]) . "</h2>";
-                    echo "<p>Заявка №" . (int)$ticket["Id"] . "</p>";
-                    echo "<p>Автор: " . htmlspecialchars($ticket["Name"]) . "</p>";
-                    echo "<p>Статус: " . htmlspecialchars($statuses[$ticket["Ticket_Status"]]) . "</p>";
-                    echo "<p>" . nl2br(htmlspecialchars($ticket["Description"])) . "</p>";
-                    echo "<p>Создана: " . htmlspecialchars($ticket["CreatedAt"]) . "</p>";
-                    echo "<p>Обновлена: " . htmlspecialchars($ticket["UpdatedAt"]) . "</p>";
-                    echo '<a href="ticket.php?id=' . (int)$ticket["Id"] . '">Подробнее</a>';
-                    echo "</div>";
-                }
-            }
-
-            else {
-                echo "Тикетов пока нет";
-            }
-        ?>
+<body class="workspace">
+    <aside class="sidebar">
+        <a class="logo" href="account.php"><span class="logo-mark"></span>точка.</a>
+        <p class="sidebar-label">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+        <nav class="sidebar-nav">
+            <a class="nav-link " href="account.php"><span>▤</span>Мои заявки</a>
+            <a class="nav-link " href="create_ticket.php"><span>＋</span>Создать заявку</a>
+            <?php if (($_SESSION["role"] ?? "") === "admin"): ?>
+                <a class="nav-link active" href="admin.php"><span>▦</span>Все заявки</a>
+            <?php endif; ?>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-user"><span class="avatar">●</span><div><strong><?= ($_SESSION["role"] ?? "") === "admin" ? "Администратор" : "Пользователь" ?></strong><small>Рабочее пространство</small></div></div>
+            <form action="logout.php" method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["token"], ENT_QUOTES, "UTF-8") ?>">
+                <button class="logout" type="submit">↪ &nbsp;Выйти из аккаунта</button>
+            </form>
+        </div>
+    </aside>
+    <div class="workspace-main">
+        <header class="topbar">Рабочее пространство &nbsp;/&nbsp; Все заявки</header>
+        <main class="content">
+            <div class="page-heading">
+                <div><h1>Все заявки</h1><p>Управляйте обращениями пользователей.</p></div>
+            </div>
+            <div class="filter-bar">
+                <div class="filters">
+                    <?php foreach ($statuses as $key => $label): ?>
+                        <a class="filter <?= $status === $key ? 'selected' : '' ?>" href="admin.php?status=<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></a>
+                    <?php endforeach; ?>
+                </div>
+                <span>Найдено: <?= $total_tickets ?></span>
+            </div>
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table class="ticket-table admin-table">
+                        <thead><tr><th>Номер</th><th>Заявка</th><th>Автор</th><th>Статус</th><th>Создана</th><th>Обновлена</th></tr></thead>
+                        <tbody>
+                        <?php if (!empty($tickets)): ?>
+                            <?php foreach ($tickets as $ticket): ?>
+                                <tr>
+                                    <td class="ticket-number">#<?= (int)$ticket["Id"] ?></td>
+                                    <td><a class="ticket-title" href="ticket.php?id=<?= (int)$ticket["Id"] ?>"><?= htmlspecialchars($ticket["Title"], ENT_QUOTES, "UTF-8") ?></a><span class="ticket-description"><?= htmlspecialchars($ticket["Description"], ENT_QUOTES, "UTF-8") ?></span></td>
+                                    <td><?= htmlspecialchars($ticket["Name"], ENT_QUOTES, "UTF-8") ?></td>
+                                    <td><span class="status status-<?= htmlspecialchars($ticket["Ticket_Status"], ENT_QUOTES, "UTF-8") ?>"><?= htmlspecialchars($statuses[$ticket["Ticket_Status"]] ?? $ticket["Ticket_Status"], ENT_QUOTES, "UTF-8") ?></span></td>
+                                    <td class="date"><?= htmlspecialchars($ticket["CreatedAt"], ENT_QUOTES, "UTF-8") ?></td>
+                                    <td class="date"><?= htmlspecialchars($ticket["UpdatedAt"], ENT_QUOTES, "UTF-8") ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr><td class="empty-state" colspan="6">Заявок пока нет</td></tr>
+                        <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <span>Страница <?= $page ?> из <?= $total_pages ?></span>
+                    <div class="pagination">
+                        <?php if ($page > 1): ?><a href="admin.php?status=<?= $status ?>&amp;page=<?= $page - 1 ?>">‹</a><?php endif; ?>
+                        <?php for ($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++): ?>
+                            <?php if ($i === $page): ?><strong><?= $i ?></strong><?php else: ?><a href="admin.php?status=<?= $status ?>&amp;page=<?= $i ?>"><?= $i ?></a><?php endif; ?>
+                        <?php endfor; ?>
+                        <?php if ($page < $total_pages): ?><a href="admin.php?status=<?= $status ?>&amp;page=<?= $page + 1 ?>">›</a><?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
-
-    <div class="pagination">
-        <?php
-            if ($page > 1) {
-                echo '<a href="admin.php?status=' . $status . '&amp;page=' . ($page - 1) . '">Назад</a> ';
-            }
-
-            for ($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++) {
-                if ($i === $page) {
-                    echo "<strong>$i</strong> ";
-                }
-                else {
-                    echo '<a href="admin.php?status=' . $status . '&amp;page=' . $i . '">' . $i . '</a> ';
-                }
-            }
-
-            if ($page < $total_pages) {
-                echo '<a href="admin.php?status=' . $status . '&amp;page=' . ($page + 1) . '">Вперёд</a>';
-            }
-        ?>
-    </div>
-
-    <p>Страница <?= $page ?> из <?= $total_pages ?></p>
 </body>
 </html>

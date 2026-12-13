@@ -27,7 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $errors = [];
 
-    if (empty($title)) {
+    if ($title === "") {
         $errors[] = "Заголовк заявки не может быть пустым";
     }
 
@@ -36,7 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
 
-    if (empty($description)) {
+    if ($description === "") {
         $errors[] = "Описание заявки не может быть пустым";
     }
 
@@ -77,18 +77,49 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Создать заявку — точка.</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <form action="" method="POST">
-        <input type="text" name="title" placeholder="Title">
-        <textarea name="description" id="description"></textarea>
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["token"], ENT_QUOTES, 'UTF-8') ?>">
-        <button type="submit">Отправить заявку</button>
-    </form>
+<body class="workspace">
+    <aside class="sidebar">
+        <a class="logo" href="account.php"><span class="logo-mark"></span>точка.</a>
+        <p class="sidebar-label">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+        <nav class="sidebar-nav">
+            <a class="nav-link " href="account.php"><span>▤</span>Мои заявки</a>
+            <a class="nav-link active" href="create_ticket.php"><span>＋</span>Создать заявку</a>
+            <?php if (($_SESSION["role"] ?? "") === "admin"): ?>
+                <a class="nav-link " href="admin.php"><span>▦</span>Все заявки</a>
+            <?php endif; ?>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-user"><span class="avatar">●</span><div><strong><?= ($_SESSION["role"] ?? "") === "admin" ? "Администратор" : "Пользователь" ?></strong><small>Рабочее пространство</small></div></div>
+            <form action="logout.php" method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["token"], ENT_QUOTES, "UTF-8") ?>">
+                <button class="logout" type="submit">↪ &nbsp;Выйти из аккаунта</button>
+            </form>
+        </div>
+    </aside>
+    <div class="workspace-main">
+        <header class="topbar">Рабочее пространство &nbsp;/&nbsp; Создать заявку</header>
+        <main class="content">
+            <div class="page-heading"><div><h1>Создать заявку</h1><p>Расскажите, с чем возникла проблема.</p></div></div>
+            <section class="form-card">
+                <h2>Информация о заявке</h2>
+                <form action="" method="POST">
+                    <label>Заголовок заявки<input type="text" name="title" placeholder="Кратко опишите проблему"></label>
+                    <label>Описание<textarea name="description" id="description" placeholder="Подробно расскажите, что произошло..."></textarea></label>
+                    <span class="character-count" data-count-for="description" hidden></span>
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["token"], ENT_QUOTES, 'UTF-8') ?>">
+                    <div class="form-actions"><button class="button primary" type="submit">Отправить заявку</button><a class="button secondary" href="account.php">Отмена</a></div>
+                </form>
+            </section>
+            <a class="back-link" href="account.php">← &nbsp;Вернуться к моим заявкам</a>
+        </main>
+    </div>
+    <script src="script.js" defer></script>
 </body>
 </html>
